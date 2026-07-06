@@ -68,14 +68,14 @@ function play() {
   } else if (userValue > computerNum) {
     resultArea.textContent = "Down!!";
   } else {
-    resultArea.textContent = "맞췄습니다!";
+    resultArea.textContent = `맞췄습니다! 정답: ${computerNum}`;
     document.body.style.backgroundImage = BG_SUCCESS;
     playButton.disabled = true;
     return;
   }
 
   if (chances === 0) {
-    resultArea.textContent = "게임오버!";
+    resultArea.textContent = `게임오버! 정답: ${computerNum}`;
     document.body.style.backgroundImage = BG_FAIL;
     playButton.disabled = true;
     bgm.pause();
