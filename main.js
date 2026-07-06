@@ -1,8 +1,6 @@
-//랜덤번호 지정
-
 let computerNum = 0;
 
-let palyButton = document.getElementById("playButton");
+let playButton = document.getElementById("playButton");
 
 let userInput = document.getElementById("user");
 
@@ -12,18 +10,31 @@ let resetButton = document.getElementById("resetButton");
 
 let chances = 3;
 
-let gameOver = false;
-
 let chanceArea = document.getElementById("chances");
 
 let history = [];
 
-palyButton.addEventListener("click", play); //함수를 변수처럼 넘김. 함수도 변수처럼 넘길 수 있다. ()넣으면 바로 실행되기 때문에 ()를 넣지않는다.
+const bgm = new Audio("data/music/보노보노 오프닝 - 지름길로 가고파.mp3");
+bgm.loop = true;
+
+const guessSound = new Audio("data/music/보노보노 땀 소리.mp3");
+
+const failSound = new Audio("data/music/unknown-bonobono-heossorihajimaimma.mp3");
+
+// 브라우저 자동재생 정책 때문에 첫 클릭 시 BGM 시작
+bgm.play().catch(() => {
+  document.addEventListener("click", () => bgm.play(), { once: true });
+});
+
+const BG_DEFAULT = "url('data/image/4f319bd9-20ad-4a19-9dd3-242002c0ab78.png')";
+const BG_FAIL    = "url('data/image/6cc1ff74-f860-48e0-82a3-1e1207887897.png')";
+const BG_SUCCESS = "url('data/image/317608db-382c-4fe7-bde9-57cbfe12fa6f.png')";
+
+playButton.addEventListener("click", play);
 
 resetButton.addEventListener("click", reset);
 
 userInput.addEventListener("focus", function () {
-  //focus는 클릭했을때 다른데 클릭하면 사라지는 이벤트. blur는 반대로 다른데 클릭하면 사라지는 이벤트
   userInput.value = "";
 });
 
@@ -33,7 +44,7 @@ function pickRandomNum() {
 }
 
 function play() {
-  let userValue = userInput.value;
+  let userValue = Number(userInput.value);
 
   if (userValue < 1 || userValue > 100) {
     resultArea.textContent = "1과 100사이 숫자를 입력해주세요";
@@ -41,13 +52,16 @@ function play() {
   }
 
   if (history.includes(userValue)) {
-    resultArea.textContent =
-      "이미 입력한 숫자입니다. 다른 숫자를 입력해주세요.";
+    resultArea.textContent = "이미 입력한 숫자입니다. 다른 숫자를 입력해주세요.";
     return;
   }
+
+  guessSound.currentTime = 0;
+  guessSound.play();
+
+  history.push(userValue);
   chances--;
-  chanceArea.textContent = `남은기회:${chances}번`; //""는 정적값 ₩ 벡틱. 동적과 정적을 섞어서 쓸 수 있다. ${}안에 변수를 넣으면 된다.
-  console.log("남은기회", chances);
+  chanceArea.textContent = `남은기회:${chances}번`;
 
   if (userValue < computerNum) {
     resultArea.textContent = "Up!!";
@@ -55,35 +69,33 @@ function play() {
     resultArea.textContent = "Down!!";
   } else {
     resultArea.textContent = "맞췄습니다!";
+    document.body.style.backgroundImage = BG_SUCCESS;
+    playButton.disabled = true;
+    return;
   }
-
-  history.push(userValue);
-  console.log(history);
 
   if (chances === 0) {
     resultArea.textContent = "게임오버!";
+    document.body.style.backgroundImage = BG_FAIL;
     playButton.disabled = true;
+    bgm.pause();
+    failSound.currentTime = 0;
+    failSound.play();
   }
 }
 
 function reset() {
-  //유저 인풋창이 께끗하게 정리되고
   userInput.value = "";
-
-  //새로운 번호가 생성된다.
+  chances = 3;
+  history = [];
+  chanceArea.textContent = "남은기회:3번";
+  resultArea.textContent = "결과가 나온다";
+  playButton.disabled = false;
+  document.body.style.backgroundImage = BG_DEFAULT;
+  failSound.pause();
+  failSound.currentTime = 0;
+  bgm.play();
   pickRandomNum();
-
-  resultArea.textContent = "결과값이 나오는 death!";
 }
 
 pickRandomNum();
-
-//유저가 번호를 입력한다. 그ㅜ리고 고러는 버튼을 누른
-
-//만약에 유3저가 랜덤번호를 맞추면, 맞췄습니다!
-//랜덤번호가 < 유저번호 Down!!
-//랜덤번호가 > 유저번호 Up!!
-//Reset버튼을 누르면 게임이 리셋된다.
-//3번의 기회를 다쓰면 게임이 끝난다. (더이상 추측불가, 버튼이 disable)
-//유저가 1~100범위 밖에 숫자를 입력하면 알려준다. 기회를 깍지 않는다.
-//유저가 이미 입력한 숫자를 또 입력하면, 알려준다. 기회를 깍지 않는다.
